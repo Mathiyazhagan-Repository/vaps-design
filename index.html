@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaps design varients</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: #fff7ff;
+      background: radial-gradient(ellipse at 50% 4%, #350e4b, transparent 65%), #14061f;
+    }
+    main { max-width: 50rem; margin: auto; padding: clamp(3rem, 10vh, 7rem) 1.5rem; }
+    h1 {
+      margin: 0 0 clamp(1.6rem, 5vw, 3.2rem);
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      line-height: 1;
+      letter-spacing: -.055em;
+      text-align: center;
+    }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(.75rem, 2vw, 1.25rem);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .variant {
+      display: block;
+      overflow: hidden;
+      border: 1px solid #b977dc55;
+      background: #251132;
+      border-radius: 1.25rem;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: 0 1rem 2.5rem #09010eb3;
+    }
+    a.variant:focus-visible { outline: 3px solid #ffc067; outline-offset: 5px; }
+    a.variant:hover { border-color: #edbaff; }
+    .preview { display: block; aspect-ratio: 16 / 10; position: relative; overflow: hidden; }
+    .preview-frame {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1665px;
+      height: 944px;
+      border: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(var(--preview-scale, .23));
+    }
+    .variant-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: .65em .9em;
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 700;
+    }
+    .variant-label span { color: #edbaff; }
+    @media (max-width: 590px) {
+      main { max-width: 19rem; }
+      ul { grid-template-columns: 1fr; }
+      .preview { aspect-ratio: 2 / 1; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      a.variant { transition: transform .22s ease, border-color .22s ease; }
+      a.variant:hover { transform: translateY(-5px); }
+      .preview::after {
+        content: "";
+        position: absolute;
+        inset: -25%;
+        pointer-events: none;
+        background: linear-gradient(135deg, transparent 37%, #dc9cff24 44%, #fff4ff88 50%, #ff9de324 56%, transparent 63%);
+        animation: preview-light-sweep 6s ease-in-out infinite both;
+      }
+      li:nth-child(2) .preview::after { animation-delay: .65s; }
+      li:nth-child(3) .preview::after { animation-delay: 1.3s; }
+
+      @keyframes preview-light-sweep {
+        0%, 12% { transform: translate(-65%, -65%); opacity: 0; }
+        27% { opacity: .85; }
+        51%, 100% { transform: translate(65%, 65%); opacity: 0; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Vaps design varients</h1>
+    <ul>
+      <li><a class="variant" href="D3.html"><span class="preview" aria-hidden="true"><iframe class="preview-frame" src="D3.html?background" title="D3 background preview" tabindex="-1"></iframe></span><span class="variant-label">D3 <span aria-hidden="true">↗</span></span></a></li>
+      <li><a class="variant" href="D2.html"><span class="preview" aria-hidden="true"><iframe class="preview-frame" src="D2.html?background" title="D2 background preview" tabindex="-1"></iframe></span><span class="variant-label">D2 <span aria-hidden="true">↗</span></span></a></li>
+      <li><a class="variant" href="D1.html"><span class="preview" aria-hidden="true"><iframe class="preview-frame" src="D1.html?background" title="D1 background preview" tabindex="-1"></iframe></span><span class="variant-label">D1 <span aria-hidden="true">↗</span></span></a></li>
+    </ul>
+  </main>
+  <script>
+    const previews = document.querySelectorAll('.preview:has(.preview-frame)');
+    const fitPreviews = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const scale = Math.max(contentRect.width / 1665, contentRect.height / 944);
+        target.style.setProperty('--preview-scale', scale);
+      }
+    });
+
+    for (const preview of previews) fitPreviews.observe(preview);
+  </script>
+</body>
+</html>

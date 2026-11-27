@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D1 | Ai-Vidyalaya</title>
+  <script>
+    const backgroundPreview = new URLSearchParams(location.search).has('background');
+    if (backgroundPreview) document.documentElement.classList.add('background-preview');
+  </script>
+  <style>
+    .background-preview { overflow: hidden; }
+    .background-preview :is(.back, .intro, .login, .lower, .phone, .float, .orbit) { display: none; }
+    body { margin: 0; }
+    .back { text-decoration: none; z-index: 2; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .d1 { min-height: 100vh; position: relative; isolation: isolate; overflow: hidden; padding: 3.6% 1.8% 3.5%; box-sizing: border-box; color: white; font: 500 clamp(13px, 1.05vw, 18px)/1.25 Arial, sans-serif; }
+    .d1::before { content: ""; position: absolute; z-index: -1; inset: 0 auto auto 0; width: 23%; height: 26%; background: radial-gradient(circle, #ffc9ff 1px, transparent 2px) 9px 0 / 21px 21px; mask-image: linear-gradient(135deg,black,transparent 70%); }
+    .back { position: absolute; top: 12px; left: 2%; color: white; font: inherit; font-size: .8em; background: #491176; border: 1px solid #ffffff60; border-radius: 20px; padding: .35em .8em; }
+    .hero { display: grid; grid-template-columns: 32% 40% 28%; align-items: center; position: relative; z-index: 1; }
+    .intro { padding-left: 5.5%; align-self: start; padding-top: 5%; }
+    .badge { display: inline-block; padding: .6em 1em; background: #ffffff30; border: 1px solid #ffffff55; border-radius: 2em; font-weight: bold; }
+    .intro h2 { font-size: clamp(32px,4.25vw,76px); line-height: 1; margin: .27em 0 .13em; letter-spacing: -.045em; }
+    .intro h3 { font-size: clamp(24px,3.15vw,55px); line-height: 1; margin: 0 0 .45em; letter-spacing: -.05em; white-space: nowrap; position: relative; z-index: 2; }
+    .intro h3 span { color: #ff8700; }
+    .intro p { border-left: 4px solid #ff8a00; padding-left: .75em; font-size: 1.13em; margin: 0 0 1.4em; }
+    .credentials, .stats { display: flex; justify-content: space-between; gap: .6em; }
+    .credentials > div { background: #ffffff22; border-radius: 1em; padding: .65em .75em; display: flex; align-items: center; gap: .5em; font-size: .85em; }
+    .credentials i, .stats i { font-style: normal; font-size: 2em; }
+    .stats { margin-top: 1.5em; width: 119%; }
+    .stats > div { display: flex; align-items: center; gap: .4em; white-space: nowrap; }
+    .stats b { font-size: 1.25em; display: block; }
+    .stats small { display: block; }
+    .showcase { position: relative; height: 32vw; min-height: 360px; }
+    .orbit { position: absolute; width: 70%; height: 85%; left: 14%; top: 6%; border: 3px dashed #ff9700; border-radius: 50%; transform: rotate(-14deg); }
+    .phone { position: absolute; box-sizing: border-box; width: 39%; height: 97%; left: 30%; top: 0; transform: skew(-5deg) rotate(1deg); border: .55em solid #202020; border-radius: 3em; box-shadow: 0 0 0 2px #ddd, .6em .15em 0 #777, 0 .7em .8em #210337aa; background: linear-gradient(145deg,#eeebfa,#fff); color: #190b2f; padding: .45em .7em; display: flex; flex-direction: column; gap: .45em; }
+    .camera { width: 36%; height: 1.15em; margin: 0 auto; border-radius: 2em; background: #222; }
+    .brand { display: flex; justify-content: space-between; color: #3c0b68; font-weight: 900; }
+    .greeting { margin-top: .2em; font-weight: bold; line-height: 1.05; }
+    .greeting b { font-size: 1.25em; color: #111; }
+    .roles, .phone-nav { display: flex; justify-content: space-between; gap: .2em; text-align: center; font-size: .68em; }
+    .roles b, .phone-nav b { border-radius: .65em; padding: .45em; background: #ffffffa0; flex: 1; }
+    .roles b:first-child { background: #ff9200; color: white; }
+    .phone-nav { margin-top: auto; }
+    .phone-nav b:first-child { background: #370877; color: white; }
+    .metrics { display: grid; grid-template-columns: repeat(2,1fr); gap: .45em; }
+    .metrics > div { background: #fffdf7; border-radius: .7em; box-shadow: 0 2px 5px #36206726; padding: .42em; font-size: .74em; font-weight: bold; }
+    .metrics strong { display: block; font-size: 1.55em; color: #111; }
+    .positive, .negative { display: inline-block; border-radius: .35em; padding: .1em .35em; background: #adf1b6; color: #112318; font-weight: bold; }
+    .negative { background: #ffc0ae; color: #b51b00; }
+    .trend { font-size: .72em; font-weight: bold; padding: .35em; background: white; border-radius: .65em; }
+    .trend svg { width: 100%; height: auto; display: block; }
+    .float { position: absolute; color: #111; background: linear-gradient(125deg,#fff,#f4edff); border-radius: 1em; padding: .8em .9em; font-size: .78em; font-weight: bold; box-shadow: 0 .45em 1em #40086644; transform: skew(-4deg); }
+    .overview { top: 13%; left: 2%; } .erp { top: 45%; left: 3%; } .attendance { top: 22%; right: 3%; text-align: center; min-width: 17%; } .fees { top: 58%; right: 2%; }
+    .bars { color: #8004d5; font-size: 2em; letter-spacing: .04em; }
+    .fees .bars { color: #ff7900; float: left; margin-right: .22em; }
+    .fees strong { font-size: 1.65em; }
+    .erp div { padding-top: .35em; } .erp span { color: #6600b5; font-size: 1.25em; }
+    .ring { margin: .4em auto 0; border-radius: 50%; width: 4.7em; aspect-ratio: 1; display: grid; place-items: center; background: radial-gradient(circle closest-side,white 80%,transparent 82%),conic-gradient(#6304a8 94.6%,#d0a7fa 0); font-size: 1.2em; }
+    .panel { color: #260a4b; background: linear-gradient(120deg,#fff,#f5f3fa); box-shadow: 0 .55em 1.1em #29054545; }
+    .login { border-radius: 1.35em; margin: 0 4% 0 2.5%; padding: 5.5%; }
+    .login header { display: flex; align-items: center; gap: .9em; margin-bottom: .9em; }
+    .login header i { display: grid; place-items: center; font-style: normal; width: 1.85em; height: 1.85em; font-size: 2em; color: white; background: linear-gradient(#8007cd,#3e0674); border-radius: .42em; }
+    .login h2 { font-size: 2.25em; margin: 0; line-height: 1; letter-spacing: -.04em; }
+    .login header p { margin: .35em 0 0; font-weight: bold; font-size: .85em; }
+    .field { display: flex; align-items: center; gap: .7em; border: 1px solid #d4cbea; border-radius: .8em; padding: .64em .85em; margin-bottom: .6em; color: #43306f; }
+    .field input { border: 0; background: transparent; min-width: 0; width: 100%; color: inherit; }
+    .field input::placeholder { color: inherit; }
+    .field button { border: 0; color: inherit; background: transparent; padding: 0; }
+    .login-options { display: flex; justify-content: space-between; align-items: center; gap: .5em; margin: .95em 0 1.35em; font-weight: bold; font-size: .85em; color: #111; }
+    .login-options label { display: flex; align-items: center; gap: .35em; } .login-options input { accent-color: #37086b; }
+    .text-button { background: none; border: 0; padding: 0; color: #6200c8; text-decoration: underline; font-weight: bold; }
+    .orange, .outline { border-radius: 2em; padding: .65em 1em; font-weight: bold; }
+    .orange { border: none; color: white; background: linear-gradient(#ff7900,#ee3800); }
+    .outline { border: 1px solid #8b00ff; color: #2e0953; background: #eee5fa; }
+    .login .orange, .login .outline { width: 100%; font-size: 1.1em; }
+    .divider { display: flex; gap: 1em; align-items: center; margin: .75em 0; font-weight: bold; color: #090909; }
+    .divider::before, .divider::after { content: ""; height: 1px; background: #d9d1e8; flex: 1; }
+    .secure { text-align: center; margin: 1em 0 0; font-size: .88em; font-weight: bold; }
+    .secure span { color: #10a617; font-size: 1.4em; vertical-align: middle; }
+    .waves { position: absolute; z-index: -1; top: 39%; left: 0; width: 100%; height: 37%; filter: drop-shadow(0 0 9px #f680ff); }
+    .lower { display: grid; grid-template-columns: 1.04fr .98fr 1.22fr; gap: .55em; margin-top: .85em; }
+    .card { border-radius: 1.65em; min-height: 13.5em; padding: 1.25em 1.35em; position: relative; overflow: hidden; box-sizing: border-box; border: .3em solid #ffffff80; }
+    .card h3 { font-size: 1.95em; margin: .27em 0 .15em; letter-spacing: -.05em; }
+    .card p { font-size: .88em; font-weight: bold; margin: 0 0 .7em; }
+    .card-label { font-size: .85em; font-weight: 900; }
+    .card-label span { font-size: 1.5em; color: #ff5100; vertical-align: middle; padding-right: .25em; }
+    .story { padding-right: 34%; background: linear-gradient(137deg,#fff 56%,#f3eafa 56%,#e8d8f7); }
+    .story > :not(.illustration) { position: relative; z-index: 1; }
+    .story .outline { color: #f43d00; border-color: #ff7200; background: #fffaf5; }
+    .illustration { position:absolute; right: 0; bottom: 0; width: 41%; height: 86%; }
+    .modules-card { display: grid; grid-template-columns: 1fr .53fr; gap: 1.2em; }
+    .modules { display:grid; grid-template-columns: repeat(3,1fr); gap:.65em; margin-top:.5em; }
+    .modules div { padding: .48em .2em; text-align: center; border-radius: .85em; background: #faf8ff; box-shadow: 0 2px 4px #46248740; font-weight: bold; font-size: .8em; }
+    .modules span { display: block; font-size: 1.85em; margin-bottom:.1em; }
+    .demo { border-left: 1px solid #d6cce8; padding-left: 1.25em; } .demo h3 { font-size: 1.45em; }
+    .demo .orange { white-space: nowrap; font-size: .85em; margin-top: .55em; }
+    @media (max-width: 1000px) { .hero { grid-template-columns: 1fr 1fr; gap: 1.5em; } .intro h3 { white-space: normal; } .stats { width: auto; flex-wrap: wrap; } .showcase { min-height: 390px; } .login { grid-column: 1 / -1; width: min(86%,440px); margin: 0 auto; padding: 1.5em; } .lower { grid-template-columns: 1fr 1fr; } .modules-card { grid-column: 1 / -1; } .d1 { padding-top: 4em; } }
+    @media (max-width: 580px) { .hero, .lower { grid-template-columns: 1fr; } .intro { padding: 0 .7em; } .showcase { min-height: 365px; } .float { padding: .5em; } .modules-card { gap: .65em; } .demo { padding-left: .65em; } }
+    .d1 {
+      padding-bottom: 3.5%;
+      background: #210335;
+    }
+    .d1::before { width: 25%; height: 28%; z-index: 0; opacity: .85; }
+    .waves { top: 39%; height: 34%; width: 100%; filter: none; }
+    .lower { position: relative; z-index: 1; gap: .35em; }
+    .card {
+      min-height: 15.4em;
+      border: .28em solid #ffffffcc;
+      border-radius: 1.8em;
+      padding: 1.15em 1.65em;
+      box-shadow: 0 .5em .8em #29004145, inset 0 0 0 .28em #ffffff88;
+    }
+    .card h3 { font-size: 2em; line-height: 1.05; }
+    .card p { line-height: 1.3; letter-spacing: -.02em; }
+    .story { padding-right: 36%; background: linear-gradient(135deg,#fff 58%,#f4edfc 58%,#f4edfc 64%,#e9ddf7 64%,#f9f5ff); }
+    .story:nth-child(2) { background: linear-gradient(135deg,#f7f4ff 60%,#eee5fb 60%,#eee5fb 65%,#e8dafa 65%,#f9f5ff); }
+    .story .outline { position: absolute; bottom: 1.2em; left: 1.65em; }
+    .illustration { width: 63%; height: 94%; overflow: visible; }
+    .campus-art { right: 0; bottom: 0; }
+    .books-art { width: 46%; height: 76%; right: 1%; bottom: 1%; }
+    .modules-card { margin-left: .55em; grid-template-columns: 1fr .53fr; }
+    .modules { gap: .7em; }
+    .modules div { padding: .55em .2em; background: linear-gradient(#fff,#f4f0fb); }
+    @media (min-width: 1001px) {
+      .lower { grid-template-columns: 1.05fr .98fr 1.24fr; }
+      .login { min-height: 26.8vw; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
+      .intro { padding-top: 4.8%; }
+    }
+    @media (max-width: 1000px) {
+      .waves { top: 28%; height: 31%; }
+      .modules-card { margin-left: 0; }
+    }
+    @media (max-width: 580px) {
+      .card { padding-inline: 1.1em; }
+      .story { padding-right: 39%; }
+      .story .outline { left: 1.1em; }
+    }
+    .d1 {
+      background:
+        radial-gradient(ellipse 180px 62px at 15% 0%, #9c126978, transparent 100%),
+        radial-gradient(ellipse 400px 145px at 98% 46%, #7800aa46, transparent 90%),
+        #210335;
+    }
+    .d1::before {
+      width: min(24vw, 400px);
+      height: min(13vw, 220px);
+      background: radial-gradient(circle, #ff81ff 1px, #d324f8 1.4px, transparent 1.8px) 8px -2px / 20px 22px;
+      mask-image: radial-gradient(ellipse 100% 94% at 3% 3%, #000 27%, transparent 96%);
+      opacity: .95;
+    }
+    @media (min-width: 1001px) {
+      .waves { top: 0; height: 56.7vw; }
+    }
+    .secure { display: flex; justify-content: center; align-items: center; gap: .48em; }
+    .secure svg { width: 1.55em; height: 1.55em; flex: none; }
+    .registration { display: flex; justify-content: center; align-items: center; gap: .5em; }
+    .registration svg { width: 1.5em; height: 1.5em; flex: none; }
+    .modules-card .card-label { display: flex; align-items: center; gap: .55em; }
+    .modules-card .card-label svg { width: 1.8em; height: 1.8em; flex: none; }
+    .modules .module-icon { display: block; width: 2.15em; height: 2.15em; margin: 0 auto .22em; }
+    .demo h3 { font-size: clamp(17px, 1.57vw, 27px); white-space: nowrap; }
+    @media (min-width: 1001px) {
+      .login { min-height: 28.9vw; }
+      .modules-card { grid-template-columns: minmax(0, 1fr) minmax(0, .52fr); gap: 1.15em; }
+      .demo { padding-left: 1.05em; }
+    }
+.icon-person { --icon-position: 0%; }
+.icon-shield { --icon-position: 10%; }
+.icon-cap { --icon-position: 20%; }
+.icon-pin { --icon-position: 30%; }
+.icon-bank { --icon-position: 40%; }
+.icon-layers { --icon-position: 50%; }
+.icon-chart { --icon-position: 60%; }
+.icon-lock { --icon-position: 70%; }
+.icon-eye { --icon-position: 80%; }
+.icon-target { --icon-position: 90%; }
+.icon-vision { --icon-position: 100%; }
+    .icon {
+      display: inline-block;
+      width: 1.25em;
+      aspect-ratio: 1;
+      flex: none;
+
+      background-image: url("assets/icons.svg");
+      background-repeat: no-repeat;
+      background-size: 1100% 100%;
+      background-position: var(--icon-position) center;
+      vertical-align: middle;
+    }
+    .credentials .icon, .stats .icon { width: 2.2rem; }
+    .login header .icon { width: 1.07em; }
+    .field .icon { width: 1.15em; filter: brightness(0) saturate(100%) invert(20%) sepia(23%) saturate(1601%) hue-rotate(219deg); }
+    .card-label .icon { width: 1.25em; padding: 0; margin-right: .3em; filter: brightness(0) saturate(100%) invert(42%) sepia(100%) saturate(4088%) hue-rotate(1deg); }
+    .illustration { object-fit: contain; object-position: right bottom; }
+    @media (min-width: 1001px) {
+      .d1 { padding: 0; min-height: max(100vh, 56.7vw); font-size: 1.04vw; }
+      .hero { display: block; height: 36.65vw; }
+      .intro { position: absolute; left: 3.54vw; top: 5.1vw; width: 28.9vw; padding: 0; }
+      .intro h2 { margin-top: .28em; font-size: 4.25vw; }
+      .intro h3 { font-size: 3.2vw; }
+      .intro p { line-height: 1.25; }
+      .credentials { margin-top: 1.6vw; }
+      .credentials > div { min-height: 3.67vw; box-sizing: border-box; padding: .55em .75em; }
+      .credentials .icon, .stats .icon { width: 2.12vw; }
+      .stats { width: 35.2vw; margin-top: 1.65vw; }
+      .showcase { position: absolute; left: 33.45vw; top: 3.7vw; width: 37.2vw; height: 31.5vw; min-height: 0; }
+      .orbit { width: 72%; height: 82%; left: 14%; top: 9%; }
+      .phone { width: 38.5%; height: 99%; left: 30.5%; padding: .45em .7em .65em; border-radius: 2.8em; box-shadow: 0 0 0 2px #ddd, .52em .17em 0 #777, 0 .6em .75em #11001eaa; }
+      .brand { margin-bottom: .55em; }
+      .camera { flex-shrink: 0; }
+      .greeting { margin-bottom: .3em; }
+      .metrics > div { min-height: 4.05vw; }
+      .trend { margin-top: .2em; }
+      .overview { left: 0; top: 13%; }
+      .erp { left: .5%; top: 46%; width: 21%; }
+      .attendance { right: 2.3%; top: 22%; }
+      .fees { right: .5%; top: 59%; }
+      .login { position: absolute; left: 71.95vw; top: 5.26vw; width: 25.27vw; height: 29vw; min-height: 0; margin: 0; padding: 1.45vw; }
+      .login header { margin-bottom: .6em; }
+      .login header i { flex-shrink: 0; }
+      .login-options { margin: .36em 0 .85em; }
+      .secure { margin-top: .72em; }
+      .lower {
+        display: grid;
+        grid-template-columns: 1.05fr .99fr 1.24fr;
+        gap: 1vw;
+        min-height: 16.5vw;
+        margin: 0;
+        padding-inline: 1.75vw;
+      }
+      .lower .story { padding: 1.45vw 11.7vw 1.35vw 1.85vw; }
+      .lower .story:nth-child(2) { padding-right: 10.4vw; }
+      .lower .modules-card { margin: 0; padding: 1.45vw 1.25vw; }
+      .modules div { min-height: 3.38vw; }
+    }
+
+    .story {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 15.4em;
+    }
+    .story .outline {
+      position: relative;
+      inset: auto;
+      margin-top: auto;
+    }
+    .story .card-label { min-height: 1.8em; display: flex; align-items: center; }
+    .modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .modules div { display: grid; justify-items: center; align-content: center; }
+    .demo { display: flex; flex-direction: column; align-items: flex-start; }
+    .demo .orange { margin-top: auto; }
+    @media (max-width: 580px) {
+      .modules-card { grid-template-columns: 1fr; gap: 1.2em; }
+      .demo { border-left: none; border-top: 1px solid #d6cce8; padding: .9em 0 0; }
+      .demo .orange { margin-top: .45em; }
+    }
+    .waves {
+      transform-origin: center 66%;
+    }
+
+    .intro-dots { display: none; }
+
+    .wave-dots { pointer-events: none; overflow: hidden; }
+    .wave-dots span {
+      position: absolute;
+      width: var(--dot-width);
+      height: var(--dot-height);
+      border-radius: 50%;
+      background: var(--dot-color);
+      transform: translate(-50%, -50%) rotate(var(--dot-angle));
+      animation: wave-dot-cycle 4.8s linear var(--dot-delay) infinite backwards;
+    }
+
+    .wave-glow {
+      display: none;
+      position: absolute;
+      z-index: -1;
+      width: 19vw;
+      height: 6vw;
+      pointer-events: none;
+      background: radial-gradient(ellipse, #e24aff80, #a527ed38 39%, transparent 72%);
+      transform: translate(-50%, -50%);
+    }
+
+    .wave-sparks {
+      display: none;
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 auto;
+      height: 56.7vw;
+      pointer-events: none;
+    }
+
+    .wave-sparks span {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: clamp(3px, .34vw, 8px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff0ff;
+      box-shadow: 0 0 7px 2px #fa73ff, 0 0 22px 5px #ba20ff;
+      opacity: 0;
+      animation: wave-spark 6s ease-out var(--delay) infinite;
+    }
+
+    .wave-sparks::before {
+      content: "";
+      position: absolute;
+      inset: 27% -10% 23%;
+      background: radial-gradient(ellipse at center, #950df33b, transparent 68%);
+      animation: ambient-drift 15s ease-in-out infinite alternate;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .waves {
+        animation: wave-reveal 2.3s ease-out .18s both, wave-drift 10s ease-in-out 2.48s infinite;
+      }
+
+      .d1::before {
+        pointer-events: none;
+        animation: dot-twinkle 5s ease-in-out infinite;
+      }
+
+      .d1.dots-ready::before { display: none; }
+
+      .dots-ready .intro-dots {
+        display: block;
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: min(24vw, 400px);
+        height: min(13vw, 220px);
+        overflow: hidden;
+        pointer-events: none;
+        animation: dot-twinkle 5s ease-in-out 1.8s infinite;
+      }
+
+      .intro-dots span {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #ff81ff;
+        box-shadow: 0 0 4px #d324f8;
+        animation: dot-arrival .27s ease-out var(--start) both;
+      }
+
+      @media (min-width: 1001px) {
+        .wave-sparks { display: block; animation: wave-effects-in .5s ease-out 2.48s both; }
+
+        .wave-glow {
+          display: block;
+          animation: glow-sweep 11s linear 2.48s infinite both;
+        }
+      }
+
+      @keyframes dot-arrival {
+        from { opacity: 0; transform: scale(.25); }
+        to { opacity: var(--strength); transform: scale(1); }
+      }
+
+      @keyframes wave-reveal {
+        from { clip-path: inset(0 100% 0 0); }
+        to { clip-path: inset(0); }
+      }
+
+      @keyframes wave-dot-cycle {
+        0%, 54%, 100% { opacity: var(--dot-opacity); }
+        59%, 71% { opacity: 0; }
+        79% { opacity: var(--dot-opacity); }
+      }
+
+      @keyframes wave-effects-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes wave-spark {
+        0%, 72%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.45); }
+        78% { opacity: .9; transform: translate(-50%, -80%) scale(1.1); }
+        91% { opacity: 0; transform: translate(-50%, -170%) scale(.6); }
+      }
+
+      @keyframes ambient-drift {
+        from { transform: translateX(-28%) scale(.85); opacity: .3; }
+        to { transform: translateX(26%) scale(1.12); opacity: .8; }
+      }
+
+      @keyframes dot-twinkle {
+        0%, 100% { opacity: .95; }
+        42% { opacity: .46; }
+        63% { opacity: 1; }
+      }
+
+      @keyframes glow-sweep {
+        0% { left: -7%; top: 35.8vw; opacity: 0; }
+        14% { left: 9%; top: 32.7vw; opacity: .85; }
+        25% { left: 21%; top: 33.1vw; opacity: .85; }
+        51% { left: 51%; top: 36.3vw; opacity: .78; }
+        71% { left: 72%; top: 32.2vw; opacity: .95; }
+        88% { left: 93%; top: 26.7vw; opacity: .85; }
+        100% { left: 106%; top: 23.9vw; opacity: 0; }
+      }
+
+      @keyframes wave-drift {
+        0%, 100% {
+          transform: translateY(0) scaleX(1.015);
+          opacity: 1;
+        }
+        50% {
+          transform: translateY(-.32vw) scale(1.025, 1.012);
+          opacity: .82;
+        }
+      }
+    }
+    .orbit { border-color: transparent; }
+    .orbit-light {
+      display: none;
+      position: absolute;
+      inset: -3px;
+      width: calc(100% + 6px);
+      height: calc(100% + 6px);
+      overflow: visible;
+      pointer-events: none;
+      fill: currentColor;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .orbit-light { display: block; }
+    }
+    .d1-light-sweep { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not(.background-preview) .d1-light-sweep {
+        display: block;
+        position: absolute;
+        inset: 0 0 auto;
+        height: max(100vh, 56.7vw);
+        pointer-events: none;
+        background: linear-gradient(135deg, transparent 39%, #dd92ff18 46%, #fff3ff65 50%, #ff9fdf22 54%, transparent 61%);
+        animation: d1-light-sweep 7s ease-in-out infinite both;
+      }
+      @keyframes d1-light-sweep {
+        0%, 12% { transform: translate(-70%, -70%); opacity: 0; }
+        30% { opacity: .78; }
+        56%, 100% { transform: translate(70%, 70%); opacity: 0; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="d1" class="d1" aria-label="D1 design">
+    <a class="back" href="index.html">← Design variants</a>
+    <div class="intro-dots" aria-hidden="true"></div>
+    <div class="wave-glow" aria-hidden="true"></div>
+    <canvas class="waves" id="waves" aria-hidden="true"></canvas>
+    <div class="waves wave-dots" aria-hidden="true"></div>
+    <div class="wave-sparks" aria-hidden="true">
+      <span style="--x: 13%; --y: 57.3%; --delay: -1s"></span>
+      <span style="--x: 27%; --y: 59.5%; --delay: -3.1s"></span>
+      <span style="--x: 42%; --y: 63%; --delay: -4.4s"></span>
+      <span style="--x: 60%; --y: 62.8%; --delay: -2s"></span>
+      <span style="--x: 70%; --y: 57.6%; --delay: -5.2s"></span>
+      <span style="--x: 98%; --y: 45%; --delay: -.4s"></span>
+    </div>
+    <div class="d1-light-sweep" aria-hidden="true"></div>
+    <div class="hero">
+      <section class="intro">
+        <div class="badge">✦ &nbsp;AI-Powered Education ERP</div>
+        <h2>Ai-Vidyalaya</h2>
+        <h3>Resource <span>Management</span></h3>
+        <p>An integrated, AI-powered ERP to manage academics, admissions, staff, finance and campus operations for schools and colleges.</p>
+        <div class="credentials">
+          <div><span class="icon icon-shield" aria-hidden="true"></span><span>ISO 9001<br>Certified</span></div>
+          <div><span class="icon icon-cap" aria-hidden="true"></span><span>KG to Higher<br>Education</span></div>
+          <div><span class="icon icon-pin" aria-hidden="true"></span> Bangalore HQ</div>
+        </div>
+        <div class="stats">
+          <div><span class="icon icon-person" aria-hidden="true"></span><span><b>2,847+</b><small>Students</small></span></div>
+          <div><span class="icon icon-bank" aria-hidden="true"></span><span><b>312+</b><small>Admissions</small></span></div>
+          <div><span class="icon icon-layers" aria-hidden="true"></span><span><b>142+</b><small>Teaching Staff</small></span></div>
+          <div><span class="icon icon-chart" aria-hidden="true"></span><span><b>₹1.24Cr+</b><small>Revenue (YTD)</small></span></div>
+        </div>
+      </section>
+      <section class="showcase" aria-label="ERP dashboard preview">
+        <div class="orbit" aria-hidden="true">
+          <svg class="orbit-light" viewBox="0 0 440 440" preserveAspectRatio="none">
+            <defs><circle id="d1-orbit-track" cx="220" cy="220" r="218.5"/></defs>
+            <path class="edge-sweep" data-track="d1-orbit-track" data-delay="700" data-loop="true" style="color: #ffc054"/>
+          </svg>
+        </div>
+        <div class="float overview">Academic Overview<br><span class="bars" aria-hidden="true">▂▄▅▇</span> <span class="positive">↑ +12% this term</span></div>
+        <div class="float erp">ERP Modules<div><span>☑</span> Admissions</div><div><span>☑</span> Academics</div><div><span>☐</span> Finance</div><div><span>☐</span> HR &amp; Payroll</div></div>
+        <div class="float attendance">Attendance<div class="ring">94.6%</div></div>
+        <div class="float fees"><span class="bars" aria-hidden="true">▂▄▇</span> Fee Collection<br><strong>₹48.2L</strong><br><span class="positive">↑ +7.8%</span></div>
+        <div class="phone">
+          <div class="camera" aria-hidden="true"></div>
+          <div class="brand"><span>✔ VAPS</span><span aria-hidden="true">♧ ●</span></div>
+          <div class="greeting">Good Morning,<br><b>Virendra!</b></div>
+          <div class="roles"><b>Admin</b><b>Principal</b><b>Teacher</b></div>
+          <div class="metrics">
+            <div>👥<strong>2,847</strong>Students<br><span class="positive">↑ +3.2%</span></div>
+            <div>◕<strong>312</strong>Admissions<br><span class="positive">↑ +18%</span></div>
+            <div>◉<strong>94.6%</strong>Attendance<br><span class="negative">↓ -0.8%</span></div>
+            <div>◉<strong>₹48.2L</strong>Fee Collected<br><span class="positive">↑ +7.8%</span></div>
+          </div>
+          <div class="trend">Admission Trends
+            <svg viewBox="0 0 180 52" role="img" aria-label="Admissions trending upwards"><path d="M1 49 Q22 25 34 35 T58 32 T80 25 T101 16 T126 19 T150 18 T179 4 V52 H1Z" fill="#f1e3ff"/><path d="M1 49 Q22 25 34 35 T58 32 T80 25 T101 16 T126 19 T150 18 T179 4" fill="none" stroke="#8a00df" stroke-width="2"/></svg>
+          </div>
+          <div class="phone-nav"><b>⌂<br>Home</b><b>♙<br>Students</b><b>▣<br>Fees</b><b>•••<br>More</b></div>
+        </div>
+      </section>
+      <form class="login panel">
+        <header><i aria-hidden="true"><span class="icon icon-person" aria-hidden="true"></span></i><div><h2>Sign In</h2><p>Enter your credentials to access your portal</p></div></header>
+        <label class="field"><span class="icon icon-person" aria-hidden="true"></span><input placeholder="Username" aria-label="Username" autocomplete="username" required></label>
+        <label class="field"><span class="icon icon-lock" aria-hidden="true"></span><input id="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required><button id="show-password" type="button" aria-label="Show password"><span class="icon icon-eye" aria-hidden="true"></span></button></label>
+        <div class="login-options"><label><input type="checkbox" checked> Remember me</label><button class="text-button" type="button">Forgot User Name?</button></div>
+        <button class="orange" type="submit">Sign In &nbsp; →</button>
+        <div class="divider">OR</div>
+        <button class="outline registration" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="3"/><path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3zM19 8v8m-4-4h8"/></svg>Preadmission Registration</button>
+        <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0aaf17" d="M12 1c3 2 6 3 10 3v7c0 6-5 10-10 12C7 21 2 17 2 11V4c4 0 7-1 10-3Z"/><path d="m7 12 3 3 6-6" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>End-to-End Secure Session</p>
+      </form>
+    </div>
+    <div class="lower">
+      <section class="card panel story">
+        <img class="illustration campus-art" src="assets/campus.svg" alt="">
+        <div class="card-label"><span class="icon icon-target" aria-hidden="true"></span> ABOUT VAPS</div>
+        <h3>Our Mission</h3>
+        <p>To provide innovative consulting, IT solutions and services that empower educational institutions and build a smarter future.</p>
+        <button type="button" class="outline">Learn More &nbsp; →</button>
+      </section>
+      <section class="card panel story">
+        <img class="illustration books-art" src="assets/graduation.svg" alt="">
+        <div class="card-label"><span class="icon icon-vision" aria-hidden="true"></span> OUR VISION &amp; VALUES</div>
+        <h3>Our Vision</h3>
+        <p>To be a trusted technology partner in transforming education through innovation and excellence.</p>
+        <button type="button" class="outline">Our Values &nbsp; →</button>
+      </section>
+      <section class="card panel modules-card">
+        <div>
+          <div class="card-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#7200be"/><path d="M10 7h8m-8 5h8m-8 5h8M6 7h.1M6 12h.1M6 17h.1" stroke="white" stroke-width="1.75" stroke-linecap="round"/></svg>KEY ERP MODULES</div>
+          <div class="modules">
+            <div><svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13a4 4 0 1 0 0-8m8 8a4 4 0 1 1 0-8M3 20v-2a4 4 0 0 1 4-4m14 6v-2a4 4 0 0 0-4-4M8 21v-3a4 4 0 0 1 8 0v3z"/></svg>Admissions</div><div><svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-3-2-6-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-4-1-7 0-10 2v16M5 3v13c2 0 4 1 5 2m9-15v13c-2 0-4 1-5 2"/></svg>Academics</div><div><svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h10l5 5v15H5zM15 2v6h5M8 11h8m-8 4h8m-8 4h5"/></svg>Examinations</div>
+            <div><svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c0-4 18-4 18 0s-18 4-18 0Zm0 0v12c0 4 18 4 18 0V6M3 10c0 4 18 4 18 0M3 14c0 4 18 4 18 0"/></svg>Finance</div><div><svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13a4 4 0 1 0 0-8m8 8a4 4 0 1 1 0-8M3 20v-2a4 4 0 0 1 4-4m14 6v-2a4 4 0 0 0-4-4M8 21v-3a4 4 0 0 1 8 0v3z"/></svg>HR &amp; Payroll</div><div><svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21v-7h4v7zm7 0V8h4v13zm7 0V2h4v19z"/></svg>Reports</div>
+          </div>
+        </div>
+        <div class="demo">
+          <div class="card-label"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="18" rx="2"/><path d="M7 2v5m10-5v5M2 9h20m-15 4h.1m4.9 0h.1m4.9 0h.1M7 17h.1m4.9 0h.1m4.9 0h.1"/></svg></div>
+          <h3>Book a Demo</h3>
+          <p>Get a personalized walkthrough of Ai-Vidyalaya ERP.</p>
+          <button type="button" class="orange">Schedule Now &nbsp; →</button>
+        </div>
+      </section>
+    </div>
+  </section>
+  <script>
+    const introDots = document.querySelector('.intro-dots');
+    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const dots = document.createDocumentFragment();
+      for (let column = 0; column < 20; column++) {
+        for (let row = 0; row < 10; row++) {
+          const distance = Math.hypot(column / 20, row / 10);
+          if (distance >= 1) continue;
+
+          const dot = document.createElement('span');
+          dot.style.setProperty('--x', `${17 + column * 20}px`);
+          dot.style.setProperty('--y', `${8 + row * 22}px`);
+          dot.style.setProperty('--start', `${(column * 10 + row) * 8}ms`);
+          dot.style.setProperty('--strength', Math.min(1, (1 - distance) * 1.35));
+          dots.append(dot);
+        }
+      }
+      introDots.append(dots);
+      introDots.parentElement.classList.add('dots-ready');
+    }
+
+    const waves = document.getElementById('waves');
+    const waveDots = document.querySelector('.wave-dots');
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    let entranceFinished = backgroundPreview || !motionPreference.matches;
+
+    if (!backgroundPreview && motionPreference.matches) {
+      const entranceItems = document.querySelectorAll(
+        '.intro > *, .showcase .phone, .showcase .float, .login, .lower > .card'
+      );
+      const centerX = document.documentElement.clientWidth / 2;
+      const centerY = document.documentElement.clientHeight / 2;
+
+      const destinations = Array.from(entranceItems, (item) => ({
+        item,
+        bounds: item.getBoundingClientRect()
+      }));
+
+      for (const [index, { item, bounds }] of destinations.entries()) {
+        const { left, top, width, height } = bounds;
+        item.animate(
+          [
+            {
+              translate: `${centerX - left - width / 2}px ${centerY - top - height / 2}px`,
+              scale: .74,
+              opacity: 0
+            },
+            { translate: '0px 0px', scale: 1, opacity: 1 }
+          ],
+          {
+            duration: 1050,
+            delay: 60 + index * 38,
+            easing: 'cubic-bezier(.32,.12,.22,1)',
+            fill: 'backwards'
+          }
+        );
+      }
+
+      const entranceDuration = 1110 + Math.max(0, entranceItems.length - 1) * 38;
+      window.setTimeout(() => {
+        entranceFinished = true;
+        drawWaves();
+      }, entranceDuration);
+    }
+
+    function drawWaves() {
+      const { width, height } = waves.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      waves.width = Math.round(width * ratio);
+      waves.height = Math.round(height * ratio);
+
+      const ctx = waves.getContext('2d');
+      const desktop = window.matchMedia('(min-width: 1001px)').matches;
+      ctx.scale(waves.width / 1665, waves.height / (desktop ? 944 : 360));
+      if (!desktop) ctx.translate(0, -350);
+
+      function ridge(x) {
+        const anchors = [
+          [0, 582, -.36], [215, 541, 0], [430, 559, .15],
+          [740, 598, .08], [875, 606, 0], [1040, 585, -.26],
+          [1195, 537, -.29], [1470, 478, -.18], [1665, 411, -.53]
+        ];
+        const end = anchors.findIndex(([position]) => position > x);
+        const right = end < 0 ? anchors.length - 1 : Math.max(1, end);
+        const [x0, y0, slope0] = anchors[right - 1];
+        const [x1, y1, slope1] = anchors[right];
+        const width = x1 - x0;
+        const t = (x - x0) / width;
+        return (2 * t ** 3 - 3 * t ** 2 + 1) * y0
+          + (t ** 3 - 2 * t ** 2 + t) * width * slope0
+          + (-2 * t ** 3 + 3 * t ** 2) * y1
+          + (t ** 3 - t ** 2) * width * slope1;
+      }
+
+      function trace(start, depth) {
+        ctx.beginPath();
+        for (let x = start; x <= 1674; x += 4) {
+          const right = x / 1665;
+          const y = ridge(x) + depth * (26 + 182 * right ** 4);
+          if (x === start) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+      }
+
+      const glow = ctx.createRadialGradient(1530, 483, 0, 1530, 483, 270);
+      glow.addColorStop(0, '#cf00ff8c');
+      glow.addColorStop(.48, '#a600dc45');
+      glow.addColorStop(1, '#8c00df00');
+      ctx.save();
+      ctx.translate(0, 346);
+      ctx.scale(1, .28);
+      ctx.fillStyle = glow;
+      ctx.fillRect(1010, 0, 665, 900);
+      ctx.restore();
+
+      trace(-6, 0);
+      ctx.shadowColor = '#e600ff';
+      ctx.shadowBlur = 39 * ratio;
+      ctx.strokeStyle = '#b510ff';
+      ctx.lineWidth = 10;
+      ctx.globalAlpha = .63;
+      ctx.stroke();
+      ctx.shadowBlur = 12 * ratio;
+      ctx.strokeStyle = '#ec35ff';
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = .92;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#fff1ff';
+      ctx.lineWidth = 1.8;
+      ctx.globalAlpha = 1;
+      ctx.stroke();
+
+      for (let row = 1; row <= 29; row++) {
+        const depth = (row / 29) ** 1.72;
+        const start = 420 + Math.round(210 * depth);
+        trace(start, depth);
+        const color = ctx.createLinearGradient(start, 0, 1665, 0);
+        color.addColorStop(0, '#a729ff00');
+        color.addColorStop(.38, '#b724ff');
+        color.addColorStop(1, row % 3 === 0 ? '#fa25fa' : '#cd12fa');
+        ctx.strokeStyle = color;
+        ctx.lineWidth = .98;
+        ctx.globalAlpha = .98 - depth * .2;
+        ctx.stroke();
+      }
+
+      // The lower filaments swing back across the gap below the sign-in panel.
+      for (let strand = 0; strand < 9; strand++) {
+        const offset = strand * 10;
+        ctx.beginPath();
+        ctx.moveTo(950 + offset * 2.5, 631);
+        ctx.bezierCurveTo(1120 + offset, 604 - offset * .08, 1240 + offset, 566 - offset * .16, 1415 + offset, 542 - offset * .32);
+        ctx.bezierCurveTo(1510 + offset, 528 - offset * .32, 1610, 553 - offset * .63, 1668, 578 - offset * .56);
+        ctx.strokeStyle = '#da17fa';
+        ctx.lineWidth = .8;
+        ctx.globalAlpha = .62 - strand * .025;
+        ctx.stroke();
+      }
+
+      const animateDots = entranceFinished && motionPreference.matches;
+      const dotElements = document.createDocumentFragment();
+      for (let row = 1; row <= 22; row++) {
+        const depth = (row / 22) ** 1.84;
+        for (let column = -39; column <= 56; column++) {
+          const x = 228 + column * (6.8 + 13 * depth);
+          if (x < -5 || x > 890) continue;
+          const fade = Math.min(1, (890 - x) / 345);
+          const y = ridge(x) + depth * (66 - 39 * Math.min(1, Math.abs(x - 235) / 650));
+          ctx.globalAlpha = fade * (.92 - depth * .16);
+          ctx.fillStyle = row % 4 === 0 ? '#f160ff' : '#f8c1ff';
+          if (animateDots) {
+            const dot = document.createElement('span');
+            dot.style.left = `${x / 1665 * 100}%`;
+            dot.style.top = `${(desktop ? y / 944 : (y - 350) / 360) * 100}%`;
+            dot.style.setProperty('--dot-width', `${Math.max(1, (1.3 + depth * 2.6) * width / 1665)}px`);
+            dot.style.setProperty('--dot-height', `${Math.max(1, (1.04 + depth * 1.88) * height / (desktop ? 944 : 360))}px`);
+            dot.style.setProperty('--dot-angle', `${(228 - x) / 460}rad`);
+            dot.style.setProperty('--dot-color', ctx.fillStyle);
+            dot.style.setProperty('--dot-opacity', ctx.globalAlpha);
+            dot.style.setProperty('--dot-delay', `${x * 2.2 + row * 36 + (column % 3) * 11}ms`);
+            dotElements.append(dot);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.ellipse(x, y, .65 + depth * 1.3, .52 + depth * .94, (228 - x) / 460, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
+      waveDots.replaceChildren(dotElements);
+    }
+
+    new ResizeObserver(drawWaves).observe(waves);
+    motionPreference.addEventListener('change', drawWaves);
+
+    const sweeps = Array.from(document.querySelectorAll('.orbit .edge-sweep'), (shape) => {
+      const track = document.getElementById(shape.dataset.track);
+      return { shape, track, length: track.getTotalLength(), delay: Number(shape.dataset.delay), loop: shape.dataset.loop === 'true' };
+    });
+    let frame;
+    let started;
+
+    function drawSweeps(now) {
+      started ??= now;
+      for (const { shape, track, length, delay, loop } of sweeps) {
+        const elapsed = now - started - delay;
+        const cycleDuration = loop ? 6000 : 7000;
+        const phase = (elapsed % cycleDuration) / cycleDuration;
+        const streakLength = loop ? .60 : .68;
+        const maxHalfWidth = loop ? 2.6 : 1.55;
+        const head = length * (loop ? phase : (phase - .14) / .67 * (1 + streakLength));
+        const tail = head - length * streakLength;
+        const start = loop ? tail : Math.max(0, tail);
+        const end = loop ? head : Math.min(length, head);
+        if (elapsed < 0 || start >= end) {
+          shape.removeAttribute('d');
+          continue;
+        }
+
+        const pointAt = loop
+          ? (distance) => track.getPointAtLength((distance % length + length) % length)
+          : (distance) => track.getPointAtLength(Math.max(0, Math.min(length, distance)));
+        const outer = [];
+        const inner = [];
+        for (let index = 0; index <= 32; index++) {
+          const at = start + (end - start) * index / 32;
+          const t = (at - tail) / (head - tail);
+          const point = pointAt(at);
+          const before = pointAt(at - .5);
+          const after = pointAt(at + .5);
+          const dx = after.x - before.x;
+          const dy = after.y - before.y;
+          const magnitude = Math.hypot(dx, dy) || 1;
+          const normalX = -dy / magnitude;
+          const normalY = dx / magnitude;
+          const bend = loop ? 4 * (1 - t) ** 3 : 0;
+          const halfWidth = maxHalfWidth * Math.sin(Math.PI * t / 2) ** .85;
+          outer.push([point.x + normalX * (bend + halfWidth), point.y + normalY * (bend + halfWidth)]);
+          inner.push([point.x + normalX * (bend - halfWidth), point.y + normalY * (bend - halfWidth)]);
+        }
+        shape.setAttribute('d', 'M' + outer.concat(inner.reverse()).map(([x, y]) => x.toFixed(2) + ',' + y.toFixed(2)).join('L') + 'Z');
+      }
+      frame = requestAnimationFrame(drawSweeps);
+    }
+
+    function syncSweepMotion() {
+      cancelAnimationFrame(frame);
+      started = undefined;
+      if (motionPreference.matches) frame = requestAnimationFrame(drawSweeps);
+    }
+
+    motionPreference.addEventListener('change', syncSweepMotion);
+    syncSweepMotion();
+
+    const password = document.getElementById('password');
+    const showPassword = document.getElementById('show-password');
+
+    showPassword.addEventListener('click', () => {
+      const wasHidden = password.type === 'password';
+      password.type = wasHidden ? 'text' : 'password';
+      showPassword.setAttribute('aria-label', wasHidden ? 'Hide password' : 'Show password');
+    });
+
+    document.querySelector('.login').addEventListener('submit', (event) => {
+      event.preventDefault();
+    });
+  </script>
+</body>
+</html>

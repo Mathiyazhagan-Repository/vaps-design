@@ -32,8 +32,27 @@
     .stats > div { display: flex; align-items: center; gap: .4em; white-space: nowrap; }
     .stats b { font-size: 1.25em; display: block; }
     .stats small { display: block; }
-    .showcase { position: relative; height: 32vw; min-height: 360px; }
-    .orbit { position: absolute; width: 70%; height: 85%; left: 14%; top: 6%; border: 3px dashed #ff9700; border-radius: 50%; transform: rotate(-14deg); }
+    .showcase {
+      position: relative;
+      height: 32vw;
+      min-height: 360px;
+      --orbit-width: .70;
+      --orbit-height: .85;
+      --orbit-x: 49%;
+      --orbit-y: 48.5%;
+      --orbit-tilt: -14deg;
+    }
+    .orbit {
+      position: absolute;
+      box-sizing: border-box;
+      width: calc(100% * var(--orbit-width));
+      height: calc(100% * var(--orbit-height));
+      left: var(--orbit-x);
+      top: var(--orbit-y);
+      border: 3px dashed #ff9700;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(var(--orbit-tilt));
+    }
     .phone { position: absolute; box-sizing: border-box; width: 39%; height: 97%; left: 30%; top: 0; transform: skew(-5deg) rotate(1deg); border: .55em solid #202020; border-radius: 3em; box-shadow: 0 0 0 2px #ddd, .6em .15em 0 #777, 0 .7em .8em #210337aa; background: linear-gradient(145deg,#eeebfa,#fff); color: #190b2f; padding: .45em .7em; display: flex; flex-direction: column; gap: .45em; }
     .camera { width: 36%; height: 1.15em; margin: 0 auto; border-radius: 2em; background: #222; }
     .brand { display: flex; justify-content: space-between; color: #3c0b68; font-weight: 900; }
@@ -199,8 +218,18 @@
       .credentials > div { min-height: 3.67vw; box-sizing: border-box; padding: .55em .75em; }
       .credentials .icon, .stats .icon { width: 2.12vw; }
       .stats { width: 35.2vw; margin-top: 1.65vw; }
-      .showcase { position: absolute; left: 33.45vw; top: 3.7vw; width: 37.2vw; height: 31.5vw; min-height: 0; }
-      .orbit { width: 72%; height: 82%; left: 14%; top: 9%; }
+      .showcase {
+        position: absolute;
+        left: 33.45vw;
+        top: 3.7vw;
+        width: 37.2vw;
+        height: 31.5vw;
+        min-height: 0;
+        --orbit-width: .72;
+        --orbit-height: .82;
+        --orbit-x: 50%;
+        --orbit-y: 50%;
+      }
       .phone { width: 38.5%; height: 99%; left: 30.5%; padding: .45em .7em .65em; border-radius: 2.8em; box-shadow: 0 0 0 2px #ddd, .52em .17em 0 #777, 0 .6em .75em #11001eaa; }
       .brand { margin-bottom: .55em; }
       .camera { flex-shrink: 0; }
@@ -299,7 +328,45 @@
       .lower { padding: 1rem .5rem; }
     }
 
+    @property --orbit-angle {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: 0deg;
+    }
+
     @media (prefers-reduced-motion: no-preference) {
+      .showcase { container-type: size; isolation: isolate; }
+      .showcase .phone {
+        z-index: 1;
+        animation: phone-float 4s ease-in-out infinite;
+      }
+
+      @keyframes phone-float {
+        50% { translate: 0 -10px; }
+      }
+
+      .showcase .float {
+        --orbit-radius-x: calc(50cqw * var(--orbit-width) - 1.5px);
+        --orbit-radius-y: calc(50cqh * var(--orbit-height) - 1.5px);
+        --orbit-offset-x: calc(var(--orbit-radius-x) * cos(var(--orbit-angle)));
+        --orbit-offset-y: calc(var(--orbit-radius-y) * sin(var(--orbit-angle)));
+        left: calc(var(--orbit-x) + var(--orbit-offset-x) * cos(var(--orbit-tilt)) - var(--orbit-offset-y) * sin(var(--orbit-tilt)));
+        top: calc(var(--orbit-y) + var(--orbit-offset-x) * sin(var(--orbit-tilt)) + var(--orbit-offset-y) * cos(var(--orbit-tilt)));
+        right: auto;
+        width: max-content;
+        transform: translate(-50%, -50%) skew(-4deg);
+        animation: card-orbit 24s linear infinite;
+      }
+      .showcase .overview { animation-delay: -15s; }
+      .showcase .attendance { animation-delay: -21s; }
+      .showcase .fees { animation-delay: -3s; }
+      .showcase .erp { animation-delay: -9s; }
+
+      @keyframes card-orbit {
+        from { --orbit-angle: 0deg; }
+        to { --orbit-angle: 360deg; }
+      }
+
       html:not(.background-preview) .d3-light-sweep {
         display: block;
         position: absolute;
@@ -430,7 +497,7 @@
         <div class="phone">
           <div class="camera" aria-hidden="true"></div>
           <div class="brand"><span>✔ VAPS</span><span aria-hidden="true">♧ ●</span></div>
-          <div class="greeting">Good Morning,<br><b>Virendra!</b></div>
+          <div class="greeting">Good Morning,<br><b>Mathi!</b></div>
           <div class="roles"><b>Admin</b><b>Principal</b><b>Teacher</b></div>
           <div class="metrics">
             <div>👥<strong>2,847</strong>Students<br><span class="positive">↑ +3.2%</span></div>

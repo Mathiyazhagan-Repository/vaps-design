@@ -10,14 +10,14 @@
   </script>
   <style>
     .background-preview { overflow: hidden; }
-    .background-preview :is(.back, .intro, .login, .lower, .phone, .float, .orbit) { display: none; }
+    .background-preview :is(.design-nav, .intro, .login, .lower, .phone, .float, .orbit) { display: none; }
     body { margin: 0; }
-    .back { text-decoration: none; z-index: 2; }
     button, input { font: inherit; }
     button { cursor: pointer; }
     .d1 { min-height: 100vh; position: relative; isolation: isolate; overflow: hidden; padding: 3.6% 1.8% 3.5%; box-sizing: border-box; color: white; font: 500 clamp(13px, 1.05vw, 18px)/1.25 Arial, sans-serif; }
     .d1::before { content: ""; position: absolute; z-index: -1; inset: 0 auto auto 0; width: 23%; height: 26%; background: radial-gradient(circle, #ffc9ff 1px, transparent 2px) 9px 0 / 21px 21px; mask-image: linear-gradient(135deg,black,transparent 70%); }
-    .back { position: absolute; top: 12px; left: 2%; color: white; font: inherit; font-size: .8em; background: #491176; border: 1px solid #ffffff60; border-radius: 20px; padding: .35em .8em; }
+    .design-nav { position: absolute; top: 12px; left: 2%; display: flex; gap: .4em; z-index: 2; }
+    .design-nav a { text-decoration: none; color: white; font: inherit; font-size: .8em; background: #491176; border: 1px solid #ffffff60; border-radius: 20px; padding: .35em .8em; }
     .hero { display: grid; grid-template-columns: 32% 40% 28%; align-items: center; position: relative; z-index: 1; }
     .intro { padding-left: 5.5%; align-self: start; padding-top: 5%; }
     .badge { display: inline-block; padding: .6em 1em; background: #ffffff30; border: 1px solid #ffffff55; border-radius: 2em; font-weight: bold; }
@@ -453,7 +453,9 @@
 </head>
 <body>
   <section id="d1" class="d1" aria-label="D1 design">
-    <a class="back" href="index.html">← Design variants</a>
+    <nav class="design-nav" aria-label="Design variants">
+      <a href="D2.html">D2 →</a>
+    </nav>
     <div class="intro-dots" aria-hidden="true"></div>
     <div class="wave-glow" aria-hidden="true"></div>
     <canvas class="waves" id="waves" aria-hidden="true"></canvas>
